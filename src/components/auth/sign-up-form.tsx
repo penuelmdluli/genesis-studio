@@ -43,7 +43,13 @@ export function SignUpForm() {
 
       trackEvent("signup_completed", { method: "email" });
       if (data.verificationRequired) {
-        // The account exists; the credits are waiting behind the email link.
+        // The account exists and is signed in; only the free credits wait
+        // behind the email link. A buyer who came from a plan or pack goes
+        // straight back to that checkout, which needs no confirmed email.
+        if (redirectUrl) {
+          router.push(redirectUrl);
+          return;
+        }
         setSentTo(email);
         return;
       }

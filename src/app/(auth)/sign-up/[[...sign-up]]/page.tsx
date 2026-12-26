@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import { SaveReferral, InviteBanner } from "@/components/auth/save-referral";
 import { SignUpForm } from "@/components/auth/sign-up-form";
-import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { AuthBackgroundVideo } from "@/components/auth-background-video";
 
@@ -114,13 +113,6 @@ export default function SignUpPage() {
           <Suspense>
             <SignUpForm />
           </Suspense>
-
-          <p className="text-center text-xs text-zinc-400 mt-6">
-            Already have an account?{" "}
-            <Link href="/sign-in" className="text-violet-400 hover:text-violet-300 font-medium">
-              Sign in
-            </Link>
-          </p>
 
     </div>
 

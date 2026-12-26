@@ -59,6 +59,11 @@ function FeatureCell({ value }: { value: string }) {
   return <span className="text-sm text-zinc-300 font-medium">{value}</span>;
 }
 
+/** Where a signed-out buyer goes: sign-up (most are new), returning to `back`. */
+function buyerAuthUrl(back: string): string {
+  return `/sign-up?redirect_url=${encodeURIComponent(back)}`;
+}
+
 export default function PricingPage() {
   const { user, isInitialized } = useStore();
   const { toast } = useToast();
@@ -133,8 +138,9 @@ export default function PricingPage() {
         body: JSON.stringify({ planId, provider: getProvider(), currency }),
       });
       const data = await res.json();
-      // Logged-out buyer: send them to sign in and back to pricing, not a dead-end "Unauthorized" toast.
-      if (res.status === 401) { window.location.href = `/sign-in?redirect_url=${encodeURIComponent("/pricing")}`; return; }
+      // Logged-out buyer: most are new, so send them to create an account (not
+      // "Welcome back") and remember the plan, so checkout resumes on return.
+      if (res.status === 401) { window.location.href = buyerAuthUrl(`/pricing?plan=${encodeURIComponent(planId)}`); return; }
       if (data.url) window.location.href = data.url;
       else if (data.error) {
         toast(data.error, "error");
@@ -157,8 +163,8 @@ export default function PricingPage() {
         body: JSON.stringify({ packId, provider: getProvider(), currency }),
       });
       const data = await res.json();
-      // Logged-out buyer: send them to sign in and back to pricing, not a dead-end "Unauthorized" toast.
-      if (res.status === 401) { window.location.href = `/sign-in?redirect_url=${encodeURIComponent("/pricing")}`; return; }
+      // Logged-out buyer: create an account, then resume this pack's checkout.
+      if (res.status === 401) { window.location.href = buyerAuthUrl(`/pricing?pack=${encodeURIComponent(packId)}`); return; }
       if (data.url) window.location.href = data.url;
       else if (data.error) {
         toast(data.error, "error");
@@ -170,6 +176,22 @@ export default function PricingPage() {
       setLoadingPack(null);
     }
   };
+
+  // Back from sign-up/sign-in with ?plan= or ?pack=: start that checkout once,
+  // so the buyer is not left on the pricing page to find the button again.
+  const [resumed, setResumed] = useState(false);
+  useEffect(() => {
+    if (resumed || !isInitialized || !user) return;
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("plan");
+    const pack = params.get("pack");
+    if (!plan && !pack) return;
+    setResumed(true);
+    window.history.replaceState({}, "", "/pricing");
+    if (plan && PLANS.some((p) => p.id === plan && p.id !== "free")) handleSubscribe(plan);
+    else if (pack && CREDIT_PACKS.some((p) => p.id === pack)) handleBuyPack(pack);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isInitialized, user, resumed]);
 
   const planStyles: Record<string, { border: string; gradient: string }> = {
     free: { border: "border-white/[0.10]", gradient: "from-white/[0.02] to-transparent" },

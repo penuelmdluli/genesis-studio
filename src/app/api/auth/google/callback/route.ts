@@ -86,7 +86,10 @@ export async function GET(req: NextRequest) {
     // /api/auth/google/authorize, same-site paths only).
     const next = req.cookies.get("ivs_next")?.value;
     const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
-    const redirectUrl = isNewUser
+    // A new user who came to buy (next = /pricing?plan=…) goes straight back to
+    // that checkout; onboarding would lose the purchase.
+    const buying = !!safeNext && safeNext.startsWith("/pricing");
+    const redirectUrl = isNewUser && !buying
       ? `${appUrl}/onboarding/first-video`
       : `${appUrl}${safeNext || "/dashboard"}`;
 

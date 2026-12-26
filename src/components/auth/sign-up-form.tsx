@@ -1,13 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { InAppGoogleNotice, useInAppBrowser } from "@/components/auth/in-app-google-notice";
 import { trackEvent } from "@/lib/analytics-events";
 
 export function SignUpForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  // Where to go after sign-up, e.g. back to the plan a buyer picked. Same-site
+  // paths only: anything else would make this page an open redirect.
+  const rawRedirect = searchParams.get("redirect_url") || "";
+  const redirectUrl = rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : null;
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -42,7 +47,7 @@ export function SignUpForm() {
         setSentTo(email);
         return;
       }
-      router.push("/onboarding/first-video");
+      router.push(redirectUrl || "/onboarding/first-video");
     } catch {
       setError("Something went wrong. Please try again.");
     } finally {
@@ -53,7 +58,9 @@ export function SignUpForm() {
   const inApp = useInAppBrowser();
 
   const handleGoogleSignUp = () => {
-    window.location.href = "/api/auth/google/authorize";
+    window.location.href = redirectUrl
+      ? `/api/auth/google/authorize?next=${encodeURIComponent(redirectUrl)}`
+      : "/api/auth/google/authorize";
   };
 
   if (sentTo) {
@@ -181,7 +188,7 @@ export function SignUpForm() {
 
       <p className="text-center text-sm text-zinc-400">
         Already have an account?{" "}
-        <Link href="/sign-in" className="text-violet-400 hover:text-violet-300">
+        <Link href={redirectUrl ? `/sign-in?redirect_url=${encodeURIComponent(redirectUrl)}` : "/sign-in"} className="text-violet-400 hover:text-violet-300">
           Sign in
         </Link>
       </p>

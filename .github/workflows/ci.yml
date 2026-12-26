@@ -25,7 +25,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps  # same install as deploy-cloudflare.yml; plain npm ci fails on a peer range (next vs @opennextjs/cloudflare)
 
       - name: Lint
         run: npm run lint
@@ -58,7 +58,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps  # same install as deploy-cloudflare.yml; plain npm ci fails on a peer range (next vs @opennextjs/cloudflare)
 
       - name: Run tests
         run: npm test

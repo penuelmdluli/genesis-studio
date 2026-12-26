@@ -84,7 +84,7 @@ export async function processDunningQueue() {
   // Fetch related user data separately (D1 doesn't support join syntax)
   // The original used !inner, so we skip records where the user doesn't exist
   const userIds = [...new Set(rawRecords.map((r: any) => r.user_id).filter(Boolean))];
-  let usersMap: Record<string, { email: string; name: string; plan: string }> = {};
+  const usersMap: Record<string, { email: string; name: string; plan: string }> = {};
   if (userIds.length > 0) {
     const { data: users } = await supabase
       .from("users")

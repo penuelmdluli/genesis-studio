@@ -110,7 +110,10 @@ export default function SignUpPage() {
             <SaveReferral />
             <InviteBanner />
           </Suspense>
-          <SignUpForm />
+          {/* SignUpForm reads ?redirect_url, so it needs its own Suspense boundary. */}
+          <Suspense>
+            <SignUpForm />
+          </Suspense>
 
           <p className="text-center text-xs text-zinc-400 mt-6">
             Already have an account?{" "}

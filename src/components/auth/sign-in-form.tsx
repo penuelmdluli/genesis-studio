@@ -172,7 +172,7 @@ export function SignInForm() {
 
       <p className="text-center text-sm text-zinc-400">
         Don&apos;t have an account?{" "}
-        <Link href="/sign-up" className="text-violet-400 hover:text-violet-300">
+        <Link href={redirectUrl !== "/dashboard" ? `/sign-up?redirect_url=${encodeURIComponent(redirectUrl)}` : "/sign-up"} className="text-violet-400 hover:text-violet-300">
           Sign up
         </Link>
       </p>

@@ -49,7 +49,7 @@ export async function GET(req: NextRequest) {
 
     // Fetch related studio_pages separately (D1 doesn't support join syntax)
     const pageIds = [...new Set(rawPosts.map((p: any) => p.page_id).filter(Boolean))];
-    let pagesMap: Record<string, any> = {};
+    const pagesMap: Record<string, any> = {};
     if (pageIds.length > 0) {
       const { data: pages } = await supabase
         .from("studio_pages")

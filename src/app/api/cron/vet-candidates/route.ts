@@ -35,7 +35,7 @@ export async function GET(req: NextRequest) {
 
   // Fetch related creator data separately (D1 doesn't support join syntax)
   const creatorIds = [...new Set((rawCandidates ?? []).map((c: any) => c.source_creator_id).filter(Boolean))];
-  let creatorsMap: Record<string, { handle: string; display_name: string }> = {};
+  const creatorsMap: Record<string, { handle: string; display_name: string }> = {};
   if (creatorIds.length > 0) {
     const { data: creators } = await supabase
       .from("mbs_source_creators")

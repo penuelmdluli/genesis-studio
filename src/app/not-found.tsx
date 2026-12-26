@@ -10,7 +10,7 @@ export default function NotFound() {
         </div>
         <h1 className="text-6xl font-extrabold text-zinc-100 mb-4">404</h1>
         <p className="text-lg text-zinc-400 mb-8">
-          This page doesn't exist. It might have been moved or deleted.
+          This page doesn&apos;t exist. It might have been moved or deleted.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
           <Link

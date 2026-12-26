@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment -- the OpenNext config type lags the installed version
 // @ts-nocheck
 import type { OpenNextConfig } from "@opennextjs/cloudflare";
 

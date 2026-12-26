@@ -168,7 +168,7 @@ export async function GET(req: NextRequest) {
           }
 
           // Character portrait URL is already public (stored as full https:// in DB)
-          let charUrl = character?.portrait_url ?? "";
+          const charUrl = character?.portrait_url ?? "";
 
           // Reference video: if it's an R2 key, prepend public R2 URL
           const r2Public = envString("R2_PUBLIC_URL") ?? "";

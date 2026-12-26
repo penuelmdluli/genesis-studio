@@ -94,7 +94,7 @@ export async function GET(req: NextRequest) {
   // Fetch related character data separately (D1 doesn't support join syntax)
   const jobs = data ?? [];
   const characterIds = [...new Set(jobs.map((j: any) => j.character_id).filter(Boolean))];
-  let charactersMap: Record<string, { name: string; portrait_url: string }> = {};
+  const charactersMap: Record<string, { name: string; portrait_url: string }> = {};
   if (characterIds.length > 0) {
     const { data: characters } = await supabase
       .from("mbs_characters")

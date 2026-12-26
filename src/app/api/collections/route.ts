@@ -25,7 +25,7 @@ export async function GET() {
 
     // Fetch video counts per collection separately (D1 doesn't support join syntax)
     const collectionIds = (collections || []).map((c: any) => c.id);
-    let itemCountMap: Record<string, number> = {};
+    const itemCountMap: Record<string, number> = {};
     if (collectionIds.length > 0) {
       const { data: items } = await supabase
         .from("video_collection_items")

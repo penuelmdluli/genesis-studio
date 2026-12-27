@@ -1,5 +1,5 @@
 // ============================================
-// GENESIS STUDIO — cartoon reels for two of our own Facebook pages
+// GENESIS STUDIO — cartoon reels for some of our own Facebook pages
 // ============================================
 // POST /api/cartoon-pages   (multipart form)
 //
@@ -32,6 +32,7 @@ const WORKFLOW = {
 const PAGES: Record<string, { id: string; tokenEnv: string }> = {
   phone: { id: "104120995511039", tokenEnv: "FB_PAGE_TOKEN_limitless_you" }, // Mzansi Tech Live
   fridge: { id: "106788301081578", tokenEnv: "FB_PAGE_TOKEN_health_wellness" }, // Herbal Organic Life
+  gym: { id: "105512739117796", tokenEnv: "FB_PAGE_TOKEN_penuel" }, // Penuel Mdluli
 };
 
 class Refused extends Error {}

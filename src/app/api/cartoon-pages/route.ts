@@ -10,7 +10,7 @@
 //
 //   action=check                      → which page the key opens
 //   action=latest                     → the newest reels, so nothing goes up twice
-//   action=post    file, caption      → publishes one reel
+//   action=post    file, caption, at  → publishes one reel, now or at that time (unix seconds)
 //   action=status  video              → whether Facebook accepted that reel
 //   action=info                       → the page's text and pictures (for a backup)
 //   action=text    about, description → the page's text
@@ -106,6 +106,15 @@ export async function POST(req: NextRequest) {
       case "post": {
         const caption = text("caption");
         if (!file || !caption) throw new Refused("a reel needs a file and a caption");
+        // Facebook keeps a scheduled reel and publishes it by itself. It wants at least 10 minutes' notice.
+        const at = text("at");
+        const ahead = Number(at) - Date.now() / 1000;
+        if (at && !(/^\d+$/.test(at) && ahead > 15 * 60 && ahead < 28 * 86400)) {
+          throw new Refused("a reel can be scheduled from 15 minutes to 28 days ahead");
+        }
+        const when: Record<string, string> = at
+          ? { video_state: "SCHEDULED", scheduled_publish_time: at }
+          : { video_state: "PUBLISHED" };
         const { video_id } = await call(`${page.id}/video_reels`, send({ upload_phase: "start" }));
         await call(`https://rupload.facebook.com/video-upload/v24.0/${video_id}`, {
           method: "POST",
@@ -114,7 +123,7 @@ export async function POST(req: NextRequest) {
         });
         await call(
           `${page.id}/video_reels`,
-          send({ upload_phase: "finish", video_id: String(video_id), video_state: "PUBLISHED", description: caption })
+          send({ upload_phase: "finish", video_id: String(video_id), ...when, description: caption })
         );
         return NextResponse.json({ video_id });
       }

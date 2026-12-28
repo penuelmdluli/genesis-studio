@@ -10,6 +10,7 @@
 //
 //   action=check                      → which page the key opens
 //   action=latest                     → the newest reels, so nothing goes up twice
+//   action=comments                   → how many comments the newest reels have
 //   action=post    file, caption, at  → publishes one reel, now or at that time (unix seconds)
 //   action=status  video              → whether Facebook accepted that reel
 //   action=info                       → the page's text and pictures (for a backup)
@@ -83,6 +84,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(me);
       case "latest":
         return NextResponse.json(await call(`${page.id}/video_reels?fields=id,description,created_time,views&limit=25`));
+      case "comments":
+        return NextResponse.json(
+          await call(`${page.id}/video_reels?fields=id,created_time,comments.limit(0).summary(true)&limit=25`)
+        );
       case "info": {
         const info = await call(`${page.id}?fields=id,name,about,description,category,website,cover{source,id}`);
         const picture = await call(`${page.id}/picture?redirect=false&width=1080&height=1080`);

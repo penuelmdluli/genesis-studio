@@ -13,6 +13,7 @@
 //   action=comments                   → how many comments the newest reels have
 //   action=post    file, caption, at  → publishes one reel, now or at that time (unix seconds)
 //   action=status  video              → whether Facebook accepted that reel
+//   action=takeback video             → deletes a scheduled reel that is not out yet
 //   action=info                       → the page's text and pictures (for a backup)
 //   action=text    about, description → the page's text
 //   action=picture | action=cover     file → the page's pictures
@@ -97,6 +98,17 @@ export async function POST(req: NextRequest) {
         const video = text("video");
         if (!/^\d+$/.test(video)) throw new Refused("status needs a video number");
         return NextResponse.json(await call(`${video}?fields=status`));
+      }
+      case "takeback": {
+        const video = text("video");
+        if (!/^\d+$/.test(video)) throw new Refused("takeback needs a video number");
+        const { status } = (await call(`${video}?fields=status`)) as {
+          status?: { publishing_phase?: { publish_status?: string } };
+        };
+        // Only a reel that nobody has seen yet: never something that is on the page.
+        const state = status?.publishing_phase?.publish_status;
+        if (state !== "scheduled") throw new Refused(`this reel is not waiting to be published (${state || "no answer"})`);
+        return NextResponse.json(await call(video, { method: "DELETE" }));
       }
       case "text":
         return NextResponse.json(await call(page.id, send({ about: text("about"), description: text("description") })));
